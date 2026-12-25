@@ -1,12 +1,8 @@
 import { AssetModel } from "../../db/models/asset.js";
 import { refreshAllAssets } from "../recompute/refresh.js";
 import { AppError } from "../../http/errors.js";
+import type { AssetListQuery } from "./asset-list-query.js";
 import { serializeAsset } from "./serialize-asset.js";
-
-export type AssetListQuery = {
-  page: number;
-  pageSize: number;
-};
 
 export async function listAssets(
   query: AssetListQuery,
@@ -23,7 +19,10 @@ export async function listAssets(
     );
   }
 
-  const filter = { deletedAt: null };
+  const filter = query.status
+    ? { deletedAt: null, status: query.status }
+    : { deletedAt: null };
+
   const total = await AssetModel.countDocuments(filter);
   const documents = await AssetModel.find(filter)
     .sort({ _id: 1 })

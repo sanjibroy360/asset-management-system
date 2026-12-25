@@ -1,15 +1,38 @@
-import { ApiRequestError, fetchAssetList, type Asset } from "../lib/api";
+import {
+  ApiRequestError,
+  fetchAssetList,
+  fetchAssetSummary,
+  type Asset,
+} from "../lib/api";
 import { requirePageSession } from "../lib/session";
 import { StatusBadge } from "./status-badge";
 
 export const dynamic = "force-dynamic";
 
 const pageSize = 20;
+const statuses = ["OK", "WARNING", "CRITICAL"] as const;
 
 function parsePage(value: string | string[] | undefined): number {
   const raw = Array.isArray(value) ? value[0] : value;
   const parsed = Number(raw ?? "1");
   return Number.isInteger(parsed) && parsed > 0 ? parsed : 1;
+}
+
+function parseStatus(value: string | string[] | undefined): string | undefined {
+  const raw = Array.isArray(value) ? value[0] : value;
+  return statuses.includes(raw as (typeof statuses)[number]) ? raw : undefined;
+}
+
+function listHref(page: number, status?: string): string {
+  const params = new URLSearchParams();
+  if (page > 1) {
+    params.set("page", String(page));
+  }
+  if (status) {
+    params.set("status", status);
+  }
+  const query = params.toString();
+  return query ? `/?${query}` : "/";
 }
 
 function ReasonList({ asset }: { asset: Asset }) {
@@ -29,27 +52,45 @@ function ReasonList({ asset }: { asset: Asset }) {
 export default async function HomePage({
   searchParams,
 }: {
-  searchParams: Promise<{ page?: string | string[] }>;
+  searchParams: Promise<{
+    page?: string | string[];
+    status?: string | string[];
+  }>;
 }) {
   await requirePageSession();
   const params = await searchParams;
   const page = parsePage(params.page);
+  const status = parseStatus(params.status);
 
   try {
-    const result = await fetchAssetList(page, pageSize);
+    const [summary, result] = await Promise.all([
+      fetchAssetSummary(),
+      fetchAssetList(page, pageSize, status),
+    ]);
     const pageCount = Math.max(1, Math.ceil(result.total / result.pageSize));
 
     return (
       <main>
         <h1>Assets</h1>
         <p>
-          {result.total} asset{result.total === 1 ? "" : "s"} from the status
+          {summary.total} asset{summary.total === 1 ? "" : "s"} from the status
           service.
         </p>
+        <nav className="panel" aria-label="Asset status counts">
+          <p>
+            <a href="/">All {summary.total}</a>
+            {" · "}
+            <a href="/?status=OK">OK {summary.counts.OK}</a>
+            {" · "}
+            <a href="/?status=WARNING">Warning {summary.counts.WARNING}</a>
+            {" · "}
+            <a href="/?status=CRITICAL">Critical {summary.counts.CRITICAL}</a>
+          </p>
+        </nav>
         {result.items.length === 0 ? (
           <section className="panel">
             <h2>No assets to show</h2>
-            <p>The API returned an empty page. Seed the database and reload.</p>
+            <p>No assets match this list. Change the status filter or seed the database.</p>
           </section>
         ) : (
           <>
@@ -102,7 +143,7 @@ export default async function HomePage({
             </table>
             <nav className="pager" aria-label="Asset list pages">
               {page > 1 ? (
-                <a href={`/?page=${page - 1}`}>Previous</a>
+                <a href={listHref(page - 1, status)}>Previous</a>
               ) : (
                 <span>Previous</span>
               )}
@@ -110,7 +151,7 @@ export default async function HomePage({
                 Page {result.page} of {pageCount}
               </span>
               {page < pageCount ? (
-                <a href={`/?page=${page + 1}`}>Next</a>
+                <a href={listHref(page + 1, status)}>Next</a>
               ) : (
                 <span>Next</span>
               )}

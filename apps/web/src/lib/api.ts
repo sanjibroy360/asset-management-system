@@ -29,6 +29,15 @@ export type AssetListResponse = {
   total: number;
 };
 
+export type AssetSummaryResponse = {
+  total: number;
+  counts: {
+    OK: number;
+    WARNING: number;
+    CRITICAL: number;
+  };
+};
+
 export class ApiRequestError extends Error {
   constructor(
     message: string,
@@ -108,15 +117,64 @@ export async function fetchAsset(id: string): Promise<Asset | null> {
   return body;
 }
 
-export async function fetchAssetList(
-  page: number,
-  pageSize: number,
-): Promise<AssetListResponse> {
+export async function fetchAssetSummary(): Promise<AssetSummaryResponse> {
   let response: Response;
 
   try {
+    response = await fetch(`${getApiBaseUrl()}/api/v1/assets/summary`, {
+      cache: "no-store",
+      headers: await authHeaders(),
+    });
+  } catch {
+    throw new ApiRequestError(
+      "Could not reach the API. Start the API and reload.",
+    );
+  }
+
+  if (!response.ok) {
+    throw new ApiRequestError(
+      `The API returned HTTP ${response.status}. Start the API and try again.`,
+      response.status,
+    );
+  }
+
+  const body = (await readJson(response)) as Partial<AssetSummaryResponse>;
+
+  if (
+    typeof body.total !== "number" ||
+    typeof body.counts !== "object" ||
+    body.counts === null ||
+    typeof body.counts.OK !== "number" ||
+    typeof body.counts.WARNING !== "number" ||
+    typeof body.counts.CRITICAL !== "number"
+  ) {
+    throw new ApiRequestError("The API asset summary response was incomplete.");
+  }
+
+  return {
+    total: body.total,
+    counts: body.counts,
+  };
+}
+
+export async function fetchAssetList(
+  page: number,
+  pageSize: number,
+  status?: string,
+): Promise<AssetListResponse> {
+  let response: Response;
+  const params = new URLSearchParams({
+    page: String(page),
+    pageSize: String(pageSize),
+  });
+
+  if (status) {
+    params.set("status", status);
+  }
+
+  try {
     response = await fetch(
-      `${getApiBaseUrl()}/api/v1/assets?page=${page}&pageSize=${pageSize}`,
+      `${getApiBaseUrl()}/api/v1/assets?${params.toString()}`,
       { cache: "no-store", headers: await authHeaders() },
     );
   } catch {
