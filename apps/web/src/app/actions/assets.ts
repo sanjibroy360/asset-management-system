@@ -5,10 +5,28 @@ import { redirect } from "next/navigation";
 import { getApiBaseUrl } from "../../lib/api";
 import { assertSameOrigin } from "../../lib/assert-same-origin";
 import {
+  sanitizeFaultCodes,
+  sanitizeNumber,
+  sanitizeText,
+} from "../../lib/sanitize-input";
+import {
   fetchSessionUser,
   getAppOrigin,
   readAccessToken,
 } from "../../lib/session";
+
+function readAssetForm(formData: FormData) {
+  return {
+    type: sanitizeText(formData.get("type"), 20),
+    location: {
+      lat: sanitizeNumber(formData.get("lat")),
+      lng: sanitizeNumber(formData.get("lng")),
+    },
+    fuelPct: sanitizeNumber(formData.get("fuelPct")),
+    lastServiceDate: sanitizeText(formData.get("lastServiceDate"), 10),
+    faultCodes: sanitizeFaultCodes(formData.get("faultCodes")),
+  };
+}
 
 export async function createAssetAction(formData: FormData): Promise<void> {
   const headerStore = await headers();
@@ -26,21 +44,9 @@ export async function createAssetAction(formData: FormData): Promise<void> {
     redirect("/");
   }
 
-  const faultCodes = String(formData.get("faultCodes") ?? "")
-    .split(",")
-    .map((code) => code.trim())
-    .filter((code) => code.length > 0);
-
   const payload = {
-    id: String(formData.get("id") ?? ""),
-    type: String(formData.get("type") ?? ""),
-    location: {
-      lat: Number(formData.get("lat")),
-      lng: Number(formData.get("lng")),
-    },
-    fuelPct: Number(formData.get("fuelPct")),
-    lastServiceDate: String(formData.get("lastServiceDate") ?? ""),
-    faultCodes,
+    id: sanitizeText(formData.get("id"), 40),
+    ...readAssetForm(formData),
   };
 
   let response: Response;
@@ -73,7 +79,7 @@ export async function createAssetAction(formData: FormData): Promise<void> {
 
 export async function updateAssetAction(formData: FormData): Promise<void> {
   const headerStore = await headers();
-  const assetId = String(formData.get("id") ?? "");
+  const assetId = sanitizeText(formData.get("id"), 40);
 
   try {
     assertSameOrigin(headerStore.get("origin"), getAppOrigin());
@@ -88,21 +94,9 @@ export async function updateAssetAction(formData: FormData): Promise<void> {
     redirect("/");
   }
 
-  const faultCodes = String(formData.get("faultCodes") ?? "")
-    .split(",")
-    .map((code) => code.trim())
-    .filter((code) => code.length > 0);
-
   const payload = {
-    version: Number(formData.get("version")),
-    type: String(formData.get("type") ?? ""),
-    location: {
-      lat: Number(formData.get("lat")),
-      lng: Number(formData.get("lng")),
-    },
-    fuelPct: Number(formData.get("fuelPct")),
-    lastServiceDate: String(formData.get("lastServiceDate") ?? ""),
-    faultCodes,
+    version: sanitizeNumber(formData.get("version")),
+    ...readAssetForm(formData),
   };
 
   let response: Response;
@@ -139,7 +133,7 @@ export async function updateAssetAction(formData: FormData): Promise<void> {
 
 export async function recordReadingAction(formData: FormData): Promise<void> {
   const headerStore = await headers();
-  const assetId = String(formData.get("assetId") ?? "");
+  const assetId = sanitizeText(formData.get("assetId"), 40);
 
   try {
     assertSameOrigin(headerStore.get("origin"), getAppOrigin());
@@ -154,23 +148,11 @@ export async function recordReadingAction(formData: FormData): Promise<void> {
     redirect("/");
   }
 
-  const faultCodes = String(formData.get("faultCodes") ?? "")
-    .split(",")
-    .map((code) => code.trim())
-    .filter((code) => code.length > 0);
-
   const payload = {
     assetId,
-    observedAt: String(formData.get("observedAt") ?? ""),
-    source: String(formData.get("source") ?? ""),
-    type: String(formData.get("type") ?? ""),
-    location: {
-      lat: Number(formData.get("lat")),
-      lng: Number(formData.get("lng")),
-    },
-    fuelPct: Number(formData.get("fuelPct")),
-    lastServiceDate: String(formData.get("lastServiceDate") ?? ""),
-    faultCodes,
+    observedAt: sanitizeText(formData.get("observedAt"), 40),
+    source: sanitizeText(formData.get("source"), 80),
+    ...readAssetForm(formData),
   };
 
   let response: Response;

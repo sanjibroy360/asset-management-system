@@ -23,7 +23,7 @@ export default async function LoginPage({
         <p>
           <label htmlFor="email">Email</label>
           <br />
-          <input id="email" name="email" type="email" autoComplete="username" required />
+          <input id="email" name="email" type="email" autoComplete="username" maxLength={254} required />
         </p>
         <p>
           <label htmlFor="password">Password</label>
@@ -33,6 +33,7 @@ export default async function LoginPage({
             name="password"
             type="password"
             autoComplete="current-password"
+            maxLength={200}
             required
           />
         </p>

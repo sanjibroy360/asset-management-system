@@ -1,5 +1,6 @@
 import { Router } from "express";
 import type { AppConfig } from "../config/env.js";
+import { permittedLoginParams } from "../http/permitted-params.js";
 import { getAuthUser, requireAuth } from "../http/require-auth.js";
 import { writeAudit } from "../modules/audit/write-audit.js";
 import {
@@ -29,7 +30,10 @@ export function createAuthRouter(config: AppConfig) {
       const requestId = readRequestId(response);
 
       try {
-        const result = await login(request.body, config.jwtSecret);
+        const result = await login(
+          permittedLoginParams(request.body),
+          config.jwtSecret,
+        );
         await writeAudit(loginSucceededAudit(result.user, requestId));
         response.status(200).json(result);
       } catch (error) {

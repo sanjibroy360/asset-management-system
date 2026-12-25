@@ -1,5 +1,10 @@
 import { Router } from "express";
 import type { AppConfig } from "../config/env.js";
+import {
+  permittedAssetCreateParams,
+  permittedAssetListQuery,
+  permittedAssetPatchParams,
+} from "../http/permitted-params.js";
 import { getAuthUser } from "../http/require-auth.js";
 import { requireRole } from "../http/require-role.js";
 import { assetListQuerySchema } from "../modules/assets/asset-list-query.js";
@@ -26,7 +31,9 @@ export function createAssetsRouter(options: {
   const operatorOnly = requireRole("OPERATOR");
 
   router.get("/assets", async (request, response) => {
-    const query = assetListQuerySchema.parse(request.query);
+    const query = assetListQuerySchema.parse(
+      permittedAssetListQuery(request.query),
+    );
     const result = await listAssets(
       query,
       options.clock(),
@@ -46,7 +53,7 @@ export function createAssetsRouter(options: {
   router.post("/assets", operatorOnly, async (request, response) => {
     const user = getAuthUser(response);
     const asset = await createAsset(
-      request.body,
+      permittedAssetCreateParams(request.body),
       options.clock(),
       { id: user.id, email: user.email },
       typeof response.locals.requestId === "string"
@@ -65,7 +72,7 @@ export function createAssetsRouter(options: {
     const user = getAuthUser(response);
     const asset = await updateAsset(
       readAssetId(request.params.id),
-      request.body,
+      permittedAssetPatchParams(request.body),
       options.clock(),
       { id: user.id, email: user.email },
       typeof response.locals.requestId === "string"

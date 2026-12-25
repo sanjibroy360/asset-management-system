@@ -34,8 +34,14 @@ main {
 }
 
 input,
+textarea,
 button {
   font: inherit;
+}
+
+textarea {
+  width: min(100%, 28rem);
+  resize: vertical;
 }
 
 h1,

@@ -4,6 +4,7 @@ import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { getApiBaseUrl } from "../../lib/api";
 import { assertSameOrigin } from "../../lib/assert-same-origin";
+import { sanitizeEmail, sanitizePassword } from "../../lib/sanitize-input";
 import {
   accessTokenCookie,
   cookieOptions,
@@ -20,8 +21,8 @@ export async function loginAction(formData: FormData): Promise<void> {
     redirect("/login?error=This%20sign-in%20request%20was%20rejected.");
   }
 
-  const email = String(formData.get("email") ?? "");
-  const password = String(formData.get("password") ?? "");
+  const email = sanitizeEmail(formData.get("email"));
+  const password = sanitizePassword(formData.get("password"));
 
   let response: Response;
 

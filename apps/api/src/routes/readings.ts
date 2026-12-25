@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { permittedReadingParams } from "../http/permitted-params.js";
 import { getAuthUser } from "../http/require-auth.js";
 import { requireRole } from "../http/require-role.js";
 import { applyReading } from "../modules/readings/apply-reading.js";
@@ -10,7 +11,7 @@ export function createReadingsRouter(options: { clock: () => Date }) {
   router.post("/readings", operatorOnly, async (request, response) => {
     const user = getAuthUser(response);
     const result = await applyReading(
-      request.body,
+      permittedReadingParams(request.body),
       options.clock(),
       { id: user.id, email: user.email },
       typeof response.locals.requestId === "string"

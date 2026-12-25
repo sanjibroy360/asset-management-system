@@ -1,5 +1,10 @@
 import { Router } from "express";
 import type { AppConfig } from "../config/env.js";
+import {
+  permittedRuleCreateParams,
+  permittedRuleDeleteParams,
+  permittedRulePatchParams,
+} from "../http/permitted-params.js";
 import { getAuthUser } from "../http/require-auth.js";
 import { requireRole } from "../http/require-role.js";
 import { refreshAfterRuleWrite } from "../modules/recompute/refresh-after-rule-write.js";
@@ -33,7 +38,7 @@ export function createRulesRouter(options: {
   router.post("/rules", operatorOnly, async (request, response) => {
     const user = getAuthUser(response);
     const rule = await createRule(
-      request.body,
+      permittedRuleCreateParams(request.body),
       { id: user.id, email: user.email },
       typeof response.locals.requestId === "string"
         ? response.locals.requestId
@@ -55,7 +60,7 @@ export function createRulesRouter(options: {
     const user = getAuthUser(response);
     const rule = await updateRule(
       readRuleId(request.params.id),
-      request.body,
+      permittedRulePatchParams(request.body),
       { id: user.id, email: user.email },
       typeof response.locals.requestId === "string"
         ? response.locals.requestId
@@ -72,7 +77,7 @@ export function createRulesRouter(options: {
     const user = getAuthUser(response);
     await deleteRule(
       readRuleId(request.params.id),
-      request.body,
+      permittedRuleDeleteParams(request.body),
       { id: user.id, email: user.email },
       typeof response.locals.requestId === "string"
         ? response.locals.requestId

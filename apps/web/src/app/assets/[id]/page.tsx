@@ -159,9 +159,11 @@ export default async function AssetDetailPage({
           <p>
             <label htmlFor="faultCodes">Fault codes (comma separated)</label>
             <br />
-            <input
+            <textarea
               id="faultCodes"
               name="faultCodes"
+              maxLength={500}
+              rows={2}
               defaultValue={asset.faultCodes.join(", ")}
             />
           </p>
@@ -178,6 +180,7 @@ export default async function AssetDetailPage({
             <input
               id="readingObservedAt"
               name="observedAt"
+              maxLength={40}
               defaultValue={new Date().toISOString()}
               required
             />
@@ -188,6 +191,7 @@ export default async function AssetDetailPage({
             <input
               id="readingSource"
               name="source"
+              maxLength={80}
               defaultValue="operator"
               required
             />
@@ -253,9 +257,11 @@ export default async function AssetDetailPage({
           <p>
             <label htmlFor="readingFaultCodes">Fault codes (comma separated)</label>
             <br />
-            <input
+            <textarea
               id="readingFaultCodes"
               name="faultCodes"
+              maxLength={500}
+              rows={2}
               defaultValue={asset.faultCodes.join(", ")}
             />
           </p>

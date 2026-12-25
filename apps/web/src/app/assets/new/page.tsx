@@ -30,7 +30,7 @@ export default async function NewAssetPage({
         <p>
           <label htmlFor="id">Asset ID</label>
           <br />
-          <input id="id" name="id" required />
+          <input id="id" name="id" maxLength={40} required />
         </p>
         <p>
           <label htmlFor="type">Type</label>
@@ -64,7 +64,7 @@ export default async function NewAssetPage({
         <p>
           <label htmlFor="faultCodes">Fault codes (comma separated)</label>
           <br />
-          <input id="faultCodes" name="faultCodes" />
+          <textarea id="faultCodes" name="faultCodes" maxLength={500} rows={2} />
         </p>
         <button type="submit">Create asset</button>
       </form>
