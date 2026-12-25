@@ -46,6 +46,62 @@ async function readJson(response: Response): Promise<unknown> {
   }
 }
 
+function isAsset(value: unknown): value is Asset {
+  if (typeof value !== "object" || value === null) {
+    return false;
+  }
+
+  const asset = value as Partial<Asset>;
+  return (
+    typeof asset.id === "string" &&
+    typeof asset.type === "string" &&
+    typeof asset.fuelPct === "number" &&
+    typeof asset.lastServiceDate === "string" &&
+    typeof asset.status === "string" &&
+    Array.isArray(asset.faultCodes) &&
+    Array.isArray(asset.statusReasons) &&
+    typeof asset.version === "number" &&
+    typeof asset.location === "object" &&
+    asset.location !== null &&
+    typeof asset.location.lat === "number" &&
+    typeof asset.location.lng === "number"
+  );
+}
+
+export async function fetchAsset(id: string): Promise<Asset | null> {
+  let response: Response;
+
+  try {
+    response = await fetch(
+      `${getApiBaseUrl()}/api/v1/assets/${encodeURIComponent(id)}`,
+      { cache: "no-store" },
+    );
+  } catch {
+    throw new ApiRequestError(
+      "Could not reach the API. Start the API and reload.",
+    );
+  }
+
+  if (response.status === 404) {
+    return null;
+  }
+
+  if (!response.ok) {
+    throw new ApiRequestError(
+      `The API returned HTTP ${response.status}. Start the API and try again.`,
+      response.status,
+    );
+  }
+
+  const body = await readJson(response);
+
+  if (!isAsset(body)) {
+    throw new ApiRequestError("The API asset response was incomplete.");
+  }
+
+  return body;
+}
+
 export async function fetchAssetList(
   page: number,
   pageSize: number,

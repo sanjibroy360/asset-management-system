@@ -54,7 +54,9 @@ export default async function HomePage({
             <div className="asset-cards">
               {result.items.map((asset) => (
                 <article className="asset-card" key={asset.id}>
-                  <h2>{asset.id}</h2>
+                  <h2>
+                    <a href={`/assets/${asset.id}`}>{asset.id}</a>
+                  </h2>
                   <p>
                     <StatusBadge status={asset.status} />
                   </p>
@@ -80,7 +82,9 @@ export default async function HomePage({
               <tbody>
                 {result.items.map((asset) => (
                   <tr key={asset.id}>
-                    <td>{asset.id}</td>
+                    <td>
+                      <a href={`/assets/${asset.id}`}>{asset.id}</a>
+                    </td>
                     <td>{asset.type}</td>
                     <td>{asset.fuelPct}%</td>
                     <td>{asset.lastServiceDate}</td>

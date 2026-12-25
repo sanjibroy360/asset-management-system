@@ -58,6 +58,36 @@ p {
   padding-left: 1.1rem;
 }
 
+.back-link {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.detail-grid {
+  display: grid;
+  gap: 1rem;
+  margin: 1.25rem 0;
+  padding: 0;
+}
+
+.detail-grid div {
+  background: #fff;
+  border: 1px solid #d9d3c7;
+  border-radius: 0.75rem;
+  padding: 1rem;
+}
+
+.detail-grid dt {
+  color: #5b564c;
+  font-size: 0.9rem;
+}
+
+.detail-grid dd {
+  margin: 0.25rem 0 0;
+  font-weight: 700;
+}
+
 .asset-cards {
   display: grid;
   gap: 1rem;
@@ -114,7 +144,8 @@ button {
 }
 
 @media (min-width: 768px) {
-  .asset-cards {
+  .asset-cards,
+  .detail-grid {
     grid-template-columns: 1fr 1fr;
   }
 }
