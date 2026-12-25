@@ -1,0 +1,17 @@
+node_modules
+**/node_modules
+dist
+**/dist
+.next
+**/.next
+coverage
+.git
+.env
+.env.*
+!.env.example
+*.tsbuildinfo
+*.log
+.DS_Store
+plan.md
+.local
+apps/web/AGENTS.md
