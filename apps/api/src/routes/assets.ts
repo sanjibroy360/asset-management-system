@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { z } from "zod";
 import type { AppConfig } from "../config/env.js";
+import { getAsset } from "../modules/assets/get-asset.js";
 import { listAssets } from "../modules/assets/list-assets.js";
 
 const listQuerySchema = z.object({
@@ -22,6 +23,11 @@ export function createAssetsRouter(options: {
       options.config.recomputeBatchSize,
     );
     response.status(200).json(result);
+  });
+
+  router.get("/assets/:id", async (request, response) => {
+    const asset = await getAsset(request.params.id, options.clock());
+    response.status(200).json(asset);
   });
 
   return router;
