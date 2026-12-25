@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { updateAssetAction } from "../../actions/assets";
 import { ApiRequestError, fetchAsset, type Asset } from "../../../lib/api";
 import { requirePageSession } from "../../../lib/session";
 import { StatusBadge } from "../../status-badge";
@@ -7,11 +8,15 @@ export const dynamic = "force-dynamic";
 
 export default async function AssetDetailPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ error?: string | string[] }>;
 }) {
-  await requirePageSession();
+  const user = await requirePageSession();
   const { id } = await params;
+  const query = await searchParams;
+  const error = Array.isArray(query.error) ? query.error[0] : query.error;
   let asset: Asset | null;
 
   try {
@@ -83,6 +88,86 @@ export default async function AssetDetailPage({
           <dd>{asset.version}</dd>
         </div>
       </dl>
+      {error ? (
+        <section className="panel">
+          <p>{error}</p>
+        </section>
+      ) : null}
+      {user.role === "OPERATOR" ? (
+        <form action={updateAssetAction} className="panel">
+          <h2>Edit asset</h2>
+          <input type="hidden" name="id" value={asset.id} />
+          <input type="hidden" name="version" value={asset.version} />
+          <p>
+            <label htmlFor="type">Type</label>
+            <br />
+            <select id="type" name="type" defaultValue={asset.type}>
+              <option value="vehicle">vehicle</option>
+              <option value="generator">generator</option>
+              <option value="radio">radio</option>
+            </select>
+          </p>
+          <p>
+            <label htmlFor="lat">Latitude</label>
+            <br />
+            <input
+              id="lat"
+              name="lat"
+              type="number"
+              step="any"
+              defaultValue={asset.location.lat}
+              required
+            />
+          </p>
+          <p>
+            <label htmlFor="lng">Longitude</label>
+            <br />
+            <input
+              id="lng"
+              name="lng"
+              type="number"
+              step="any"
+              defaultValue={asset.location.lng}
+              required
+            />
+          </p>
+          <p>
+            <label htmlFor="fuelPct">Fuel %</label>
+            <br />
+            <input
+              id="fuelPct"
+              name="fuelPct"
+              type="number"
+              min="0"
+              max="100"
+              step="any"
+              defaultValue={asset.fuelPct}
+              required
+            />
+          </p>
+          <p>
+            <label htmlFor="lastServiceDate">Last service date</label>
+            <br />
+            <input
+              id="lastServiceDate"
+              name="lastServiceDate"
+              type="date"
+              defaultValue={asset.lastServiceDate}
+              required
+            />
+          </p>
+          <p>
+            <label htmlFor="faultCodes">Fault codes (comma separated)</label>
+            <br />
+            <input
+              id="faultCodes"
+              name="faultCodes"
+              defaultValue={asset.faultCodes.join(", ")}
+            />
+          </p>
+          <button type="submit">Save changes</button>
+        </form>
+      ) : null}
       <section className="panel">
         <h2>Why this status</h2>
         {asset.statusReasons.length === 0 ? (

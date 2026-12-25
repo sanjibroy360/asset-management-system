@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { assetCreateSchema, evaluationAssetSchema } from "../src/index.js";
+import {
+  assetCreateSchema,
+  assetPatchSchema,
+  evaluationAssetSchema,
+} from "../src/index.js";
 
 const healthyAsset = {
   fuelPct: 80,
@@ -97,4 +101,15 @@ describe("assetCreateSchema", () => {
     expect(() => assetCreateSchema.parse({ ...validCreate, id: "" })).toThrow();
   });
 });
+
+describe("assetPatchSchema", () => {
+  it("requires a version and at least one changed field", () => {
+    expect(assetPatchSchema.parse({ version: 1, fuelPct: 12 }).fuelPct).toBe(12);
+    expect(() => assetPatchSchema.parse({ version: 1 })).toThrow();
+    expect(() =>
+      assetPatchSchema.parse({ version: 1, observedAt: "2026-12-25" }),
+    ).toThrow();
+  });
+});
+
 
