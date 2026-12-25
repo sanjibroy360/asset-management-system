@@ -18,6 +18,8 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
                 <>
                   <a href="/assets/new">Add asset</a>
                   {" · "}
+                  <a href="/audit">Audit</a>
+                  {" · "}
                 </>
               ) : null}
               <a href="/account">Account</a>

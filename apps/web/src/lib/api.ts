@@ -38,6 +38,15 @@ export type AssetSummaryResponse = {
   };
 };
 
+export type AuditItem = {
+  id: string;
+  at: string;
+  actorEmail: string | null;
+  action: string;
+  entityType: string;
+  entityId: string | null;
+};
+
 export class ApiRequestError extends Error {
   constructor(
     message: string,
@@ -207,4 +216,50 @@ export async function fetchAssetList(
     pageSize: body.pageSize,
     total: body.total,
   };
+}
+
+function isAuditItem(value: unknown): value is AuditItem {
+  if (typeof value !== "object" || value === null) {
+    return false;
+  }
+
+  const item = value as Partial<AuditItem>;
+  return (
+    typeof item.id === "string" &&
+    typeof item.at === "string" &&
+    (typeof item.actorEmail === "string" || item.actorEmail === null) &&
+    typeof item.action === "string" &&
+    typeof item.entityType === "string" &&
+    (typeof item.entityId === "string" || item.entityId === null)
+  );
+}
+
+export async function fetchAudit(): Promise<AuditItem[]> {
+  let response: Response;
+
+  try {
+    response = await fetch(`${getApiBaseUrl()}/api/v1/audit`, {
+      cache: "no-store",
+      headers: await authHeaders(),
+    });
+  } catch {
+    throw new ApiRequestError(
+      "Could not reach the API. Start the API and reload.",
+    );
+  }
+
+  if (!response.ok) {
+    throw new ApiRequestError(
+      `The API returned HTTP ${response.status}. Start the API and try again.`,
+      response.status,
+    );
+  }
+
+  const body = (await readJson(response)) as { items?: unknown };
+
+  if (!Array.isArray(body.items) || !body.items.every(isAuditItem)) {
+    throw new ApiRequestError("The API audit response was incomplete.");
+  }
+
+  return body.items;
 }

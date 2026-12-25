@@ -3,6 +3,7 @@ import type { AppConfig } from "./config/env.js";
 import { errorHandler, requestId } from "./http/errors.js";
 import { requireAuth } from "./http/require-auth.js";
 import { createAssetsRouter } from "./routes/assets.js";
+import { createAuditRouter } from "./routes/audit.js";
 import { createAuthRouter } from "./routes/auth.js";
 import { messageRouter } from "./routes/message.js";
 import { createReadingsRouter } from "./routes/readings.js";
@@ -37,6 +38,7 @@ export function createApp(deps: AppDeps = defaultDeps) {
   app.use("/api/v1", createAssetsRouter(deps));
   app.use("/api/v1", createReadingsRouter({ clock: deps.clock }));
   app.use("/api/v1", createRulesRouter(deps));
+  app.use("/api/v1", createAuditRouter());
   app.use(errorHandler);
 
   return app;
