@@ -2,6 +2,7 @@ import {
   rulesCollectionSchema,
   type Rule,
 } from "@asset-status/shared";
+import type { ClientSession } from "mongoose";
 import { RuleModel } from "../../db/models/rule.js";
 
 function toRule(document: {
@@ -34,8 +35,14 @@ function toRule(document: {
   return rule;
 }
 
-export async function loadRules(): Promise<Rule[]> {
-  const documents = await RuleModel.find().lean();
+export async function loadRules(session?: ClientSession): Promise<Rule[]> {
+  const query = RuleModel.find();
+
+  if (session) {
+    query.session(session);
+  }
+
+  const documents = await query.lean();
   const rules = rulesCollectionSchema.parse(documents.map(toRule));
 
   if (!rules.some((rule) => rule.enabled)) {

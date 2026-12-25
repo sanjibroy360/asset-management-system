@@ -14,7 +14,7 @@ function reasonsEqual(
 
 async function refreshBatch(assetIds: string[], now: Date): Promise<void> {
   await withTransaction(async (session) => {
-    const currentRules = await loadRules();
+    const currentRules = await loadRules(session);
     const assets = await AssetModel.find({
       _id: { $in: assetIds },
       deletedAt: null,
