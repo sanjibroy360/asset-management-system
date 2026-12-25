@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { updateAssetAction } from "../../actions/assets";
+import { recordReadingAction, updateAssetAction } from "../../actions/assets";
 import { ApiRequestError, fetchAsset, type Asset } from "../../../lib/api";
 import { requirePageSession } from "../../../lib/session";
 import { StatusBadge } from "../../status-badge";
@@ -166,6 +166,100 @@ export default async function AssetDetailPage({
             />
           </p>
           <button type="submit">Save changes</button>
+        </form>
+      ) : null}
+      {user.role === "OPERATOR" ? (
+        <form action={recordReadingAction} className="panel">
+          <h2>Record reading</h2>
+          <input type="hidden" name="assetId" value={asset.id} />
+          <p>
+            <label htmlFor="readingObservedAt">Observed at (UTC)</label>
+            <br />
+            <input
+              id="readingObservedAt"
+              name="observedAt"
+              defaultValue={new Date().toISOString()}
+              required
+            />
+          </p>
+          <p>
+            <label htmlFor="readingSource">Source</label>
+            <br />
+            <input
+              id="readingSource"
+              name="source"
+              defaultValue="operator"
+              required
+            />
+          </p>
+          <p>
+            <label htmlFor="readingType">Type</label>
+            <br />
+            <select id="readingType" name="type" defaultValue={asset.type}>
+              <option value="vehicle">vehicle</option>
+              <option value="generator">generator</option>
+              <option value="radio">radio</option>
+            </select>
+          </p>
+          <p>
+            <label htmlFor="readingLat">Latitude</label>
+            <br />
+            <input
+              id="readingLat"
+              name="lat"
+              type="number"
+              step="any"
+              defaultValue={asset.location.lat}
+              required
+            />
+          </p>
+          <p>
+            <label htmlFor="readingLng">Longitude</label>
+            <br />
+            <input
+              id="readingLng"
+              name="lng"
+              type="number"
+              step="any"
+              defaultValue={asset.location.lng}
+              required
+            />
+          </p>
+          <p>
+            <label htmlFor="readingFuelPct">Fuel %</label>
+            <br />
+            <input
+              id="readingFuelPct"
+              name="fuelPct"
+              type="number"
+              min="0"
+              max="100"
+              step="any"
+              defaultValue={asset.fuelPct}
+              required
+            />
+          </p>
+          <p>
+            <label htmlFor="readingLastServiceDate">Last service date</label>
+            <br />
+            <input
+              id="readingLastServiceDate"
+              name="lastServiceDate"
+              type="date"
+              defaultValue={asset.lastServiceDate}
+              required
+            />
+          </p>
+          <p>
+            <label htmlFor="readingFaultCodes">Fault codes (comma separated)</label>
+            <br />
+            <input
+              id="readingFaultCodes"
+              name="faultCodes"
+              defaultValue={asset.faultCodes.join(", ")}
+            />
+          </p>
+          <button type="submit">Record reading</button>
         </form>
       ) : null}
       <section className="panel">

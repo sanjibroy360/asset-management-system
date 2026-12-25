@@ -5,6 +5,7 @@ import { requireAuth } from "./http/require-auth.js";
 import { createAssetsRouter } from "./routes/assets.js";
 import { createAuthRouter } from "./routes/auth.js";
 import { messageRouter } from "./routes/message.js";
+import { createReadingsRouter } from "./routes/readings.js";
 import { createRulesRouter } from "./routes/rules.js";
 
 export type AppDeps = {
@@ -34,6 +35,7 @@ export function createApp(deps: AppDeps = defaultDeps) {
   app.use("/api/v1", createAuthRouter(deps.config));
   app.use("/api/v1", requireAuth(deps.config.jwtSecret));
   app.use("/api/v1", createAssetsRouter(deps));
+  app.use("/api/v1", createReadingsRouter({ clock: deps.clock }));
   app.use("/api/v1", createRulesRouter(deps));
   app.use(errorHandler);
 

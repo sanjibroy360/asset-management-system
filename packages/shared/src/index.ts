@@ -7,6 +7,7 @@ export {
   type AssetPatch,
   type EvaluationAsset,
 } from "./asset.js";
+export { readingSchema, type ReadingInput } from "./reading.js";
 export {
   ruleCreateSchema,
   ruleDeleteSchema,
