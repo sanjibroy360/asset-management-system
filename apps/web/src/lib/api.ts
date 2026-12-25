@@ -1,0 +1,90 @@
+const defaultApiBaseUrl = "http://localhost:4000";
+
+export function getApiBaseUrl(): string {
+  return process.env.API_BASE_URL ?? defaultApiBaseUrl;
+}
+
+export type AssetReason = {
+  ruleId: string;
+  severity: string;
+  message: string;
+};
+
+export type Asset = {
+  id: string;
+  type: string;
+  location: { lat: number; lng: number };
+  fuelPct: number;
+  lastServiceDate: string;
+  faultCodes: string[];
+  status: string;
+  statusReasons: AssetReason[];
+  version: number;
+};
+
+export type AssetListResponse = {
+  items: Asset[];
+  page: number;
+  pageSize: number;
+  total: number;
+};
+
+export class ApiRequestError extends Error {
+  constructor(
+    message: string,
+    readonly status?: number,
+  ) {
+    super(message);
+  }
+}
+
+async function readJson(response: Response): Promise<unknown> {
+  try {
+    return await response.json();
+  } catch {
+    throw new ApiRequestError("The API response was not valid JSON.", response.status);
+  }
+}
+
+export async function fetchAssetList(
+  page: number,
+  pageSize: number,
+): Promise<AssetListResponse> {
+  let response: Response;
+
+  try {
+    response = await fetch(
+      `${getApiBaseUrl()}/api/v1/assets?page=${page}&pageSize=${pageSize}`,
+      { cache: "no-store" },
+    );
+  } catch {
+    throw new ApiRequestError(
+      "Could not reach the API. Start the API and reload.",
+    );
+  }
+
+  if (!response.ok) {
+    throw new ApiRequestError(
+      `The API returned HTTP ${response.status}. Start the API and try again.`,
+      response.status,
+    );
+  }
+
+  const body = (await readJson(response)) as Partial<AssetListResponse>;
+
+  if (
+    !Array.isArray(body.items) ||
+    typeof body.page !== "number" ||
+    typeof body.pageSize !== "number" ||
+    typeof body.total !== "number"
+  ) {
+    throw new ApiRequestError("The API asset list response was incomplete.");
+  }
+
+  return {
+    items: body.items,
+    page: body.page,
+    pageSize: body.pageSize,
+    total: body.total,
+  };
+}
