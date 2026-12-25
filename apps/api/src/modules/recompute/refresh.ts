@@ -1,4 +1,3 @@
-import type { Rule } from "@asset-status/shared";
 import { evaluate } from "../../domain/rules/evaluate.js";
 import { AssetModel } from "../../db/models/asset.js";
 import { withTransaction } from "../../db/transaction.js";
@@ -13,11 +12,7 @@ function reasonsEqual(
   return JSON.stringify(left) === JSON.stringify(right);
 }
 
-async function refreshBatch(
-  assetIds: string[],
-  rules: readonly Rule[],
-  now: Date,
-): Promise<void> {
+async function refreshBatch(assetIds: string[], now: Date): Promise<void> {
   await withTransaction(async (session) => {
     const currentRules = await loadRules();
     const assets = await AssetModel.find({
@@ -34,7 +29,7 @@ async function refreshBatch(
           lastServiceDate: asset.lastServiceDate.toISOString().slice(0, 10),
           faultCodes: asset.faultCodes,
         },
-        currentRules.length > 0 ? currentRules : rules,
+        currentRules,
         now,
       );
 
@@ -61,7 +56,7 @@ async function refreshBatch(
 }
 
 async function runFullRefresh(now: Date, batchSize: number): Promise<void> {
-  const rules = await loadRules();
+  await loadRules();
   const assets = await AssetModel.find({ deletedAt: null })
     .select({ _id: 1 })
     .sort({ _id: 1 })
@@ -71,7 +66,7 @@ async function runFullRefresh(now: Date, batchSize: number): Promise<void> {
     const batchIds = assets
       .slice(index, index + batchSize)
       .map((asset) => asset._id);
-    await refreshBatch(batchIds, rules, now);
+    await refreshBatch(batchIds, now);
   }
 }
 
