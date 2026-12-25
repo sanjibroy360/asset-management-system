@@ -3,6 +3,7 @@ import type { AppConfig } from "./config/env.js";
 import { errorHandler, requestId } from "./http/errors.js";
 import { createAssetsRouter } from "./routes/assets.js";
 import { messageRouter } from "./routes/message.js";
+import { createRulesRouter } from "./routes/rules.js";
 
 export type AppDeps = {
   clock: () => Date;
@@ -25,6 +26,7 @@ export function createApp(deps: AppDeps = defaultDeps) {
   app.use(express.json({ limit: "32kb" }));
   app.use("/api/v1", messageRouter);
   app.use("/api/v1", createAssetsRouter(deps));
+  app.use("/api/v1", createRulesRouter());
   app.use(errorHandler);
 
   return app;
