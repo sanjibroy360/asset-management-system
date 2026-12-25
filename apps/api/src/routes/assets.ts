@@ -1,8 +1,20 @@
 import { Router } from "express";
 import { z } from "zod";
 import type { AppConfig } from "../config/env.js";
+import { getAuthUser } from "../http/require-auth.js";
+import { requireRole } from "../http/require-role.js";
+import { createAsset } from "../modules/assets/create-asset.js";
 import { getAsset } from "../modules/assets/get-asset.js";
 import { listAssets } from "../modules/assets/list-assets.js";
+import { AppError } from "../http/errors.js";
+
+function readAssetId(value: string | string[] | undefined): string {
+  if (typeof value !== "string" || value.length === 0) {
+    throw new AppError(404, "NOT_FOUND", "Asset not found");
+  }
+
+  return value;
+}
 
 const listQuerySchema = z.object({
   page: z.coerce.number().int().min(1).default(1),
@@ -14,6 +26,7 @@ export function createAssetsRouter(options: {
   config: AppConfig;
 }) {
   const router = Router();
+  const operatorOnly = requireRole("OPERATOR");
 
   router.get("/assets", async (request, response) => {
     const query = listQuerySchema.parse(request.query);
@@ -25,8 +38,21 @@ export function createAssetsRouter(options: {
     response.status(200).json(result);
   });
 
+  router.post("/assets", operatorOnly, async (request, response) => {
+    const user = getAuthUser(response);
+    const asset = await createAsset(
+      request.body,
+      options.clock(),
+      { id: user.id, email: user.email },
+      typeof response.locals.requestId === "string"
+        ? response.locals.requestId
+        : null,
+    );
+    response.status(201).json(asset);
+  });
+
   router.get("/assets/:id", async (request, response) => {
-    const asset = await getAsset(request.params.id, options.clock());
+    const asset = await getAsset(readAssetId(request.params.id), options.clock());
     response.status(200).json(asset);
   });
 

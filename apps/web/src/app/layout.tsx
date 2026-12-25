@@ -14,6 +14,12 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
             <p>
               <a href="/">Assets</a>
               {" · "}
+              {user.role === "OPERATOR" ? (
+                <>
+                  <a href="/assets/new">Add asset</a>
+                  {" · "}
+                </>
+              ) : null}
               <a href="/account">Account</a>
               {" · "}
               Signed in as {user.email} ({user.role === "OPERATOR" ? "Operator" : "Viewer"})

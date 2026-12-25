@@ -1,6 +1,8 @@
 export { loginSchema, type LoginInput } from "./auth.js";
 export {
+  assetCreateSchema,
   evaluationAssetSchema,
+  type AssetCreate,
   type EvaluationAsset,
 } from "./asset.js";
 export {

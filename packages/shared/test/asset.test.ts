@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { evaluationAssetSchema } from "../src/index.js";
+import { assetCreateSchema, evaluationAssetSchema } from "../src/index.js";
 
 const healthyAsset = {
   fuelPct: 80,
@@ -75,3 +75,26 @@ describe("evaluationAssetSchema", () => {
     ).toEqual(["P0300"]);
   });
 });
+
+describe("assetCreateSchema", () => {
+  const validCreate = {
+    id: "AST-051",
+    type: "vehicle",
+    location: { lat: 12.9, lng: 77.5 },
+    fuelPct: 18,
+    lastServiceDate: "2026-11-20",
+    faultCodes: [],
+  } as const;
+
+  it("accepts a complete create payload", () => {
+    expect(assetCreateSchema.parse(validCreate)).toEqual(validCreate);
+  });
+
+  it("rejects unknown fields and an empty id", () => {
+    expect(() =>
+      assetCreateSchema.parse({ ...validCreate, observedAt: "2026-12-25" }),
+    ).toThrow();
+    expect(() => assetCreateSchema.parse({ ...validCreate, id: "" })).toThrow();
+  });
+});
+
