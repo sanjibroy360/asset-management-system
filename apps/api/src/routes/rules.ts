@@ -1,5 +1,6 @@
 import { Router } from "express";
 import type { AppConfig } from "../config/env.js";
+import { getAuthUser } from "../http/require-auth.js";
 import { requireRole } from "../http/require-role.js";
 import { refreshAfterRuleWrite } from "../modules/recompute/refresh-after-rule-write.js";
 import { createRule } from "../modules/rules/create-rule.js";
@@ -30,7 +31,14 @@ export function createRulesRouter(options: {
   });
 
   router.post("/rules", operatorOnly, async (request, response) => {
-    const rule = await createRule(request.body);
+    const user = getAuthUser(response);
+    const rule = await createRule(
+      request.body,
+      { id: user.id, email: user.email },
+      typeof response.locals.requestId === "string"
+        ? response.locals.requestId
+        : null,
+    );
     await refreshAfterRuleWrite(
       options.clock(),
       options.config.recomputeBatchSize,
@@ -44,7 +52,15 @@ export function createRulesRouter(options: {
   });
 
   router.patch("/rules/:id", operatorOnly, async (request, response) => {
-    const rule = await updateRule(readRuleId(request.params.id), request.body);
+    const user = getAuthUser(response);
+    const rule = await updateRule(
+      readRuleId(request.params.id),
+      request.body,
+      { id: user.id, email: user.email },
+      typeof response.locals.requestId === "string"
+        ? response.locals.requestId
+        : null,
+    );
     await refreshAfterRuleWrite(
       options.clock(),
       options.config.recomputeBatchSize,
@@ -53,7 +69,15 @@ export function createRulesRouter(options: {
   });
 
   router.delete("/rules/:id", operatorOnly, async (request, response) => {
-    await deleteRule(readRuleId(request.params.id), request.body);
+    const user = getAuthUser(response);
+    await deleteRule(
+      readRuleId(request.params.id),
+      request.body,
+      { id: user.id, email: user.email },
+      typeof response.locals.requestId === "string"
+        ? response.locals.requestId
+        : null,
+    );
     await refreshAfterRuleWrite(
       options.clock(),
       options.config.recomputeBatchSize,

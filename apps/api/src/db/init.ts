@@ -1,5 +1,6 @@
 import mongoose from "mongoose";
 import { AssetModel } from "./models/asset.js";
+import { AuditLogModel } from "./models/audit-log.js";
 import { RuleModel } from "./models/rule.js";
 import { UserModel } from "./models/user.js";
 
@@ -42,6 +43,21 @@ const assetValidator = {
       },
       status: { enum: ["OK", "WARNING", "CRITICAL"] },
       version: { bsonType: ["int", "long"], minimum: 1 },
+    },
+  },
+};
+
+const auditValidator = {
+  $jsonSchema: {
+    bsonType: "object",
+    required: ["at", "action", "entityType"],
+    properties: {
+      at: { bsonType: "date" },
+      actorId: { bsonType: ["string", "null"] },
+      actorEmail: { bsonType: ["string", "null"] },
+      action: { bsonType: "string" },
+      entityType: { bsonType: "string" },
+      entityId: { bsonType: ["string", "null"] },
     },
   },
 };
@@ -139,7 +155,9 @@ export async function initDatabase(): Promise<void> {
   await ensureCollection("assets", assetValidator);
   await ensureCollection("rules", ruleValidator);
   await ensureCollection("users", userValidator);
+  await ensureCollection("auditlogs", auditValidator);
   await AssetModel.createIndexes();
   await RuleModel.createIndexes();
   await UserModel.createIndexes();
+  await AuditLogModel.createIndexes();
 }
