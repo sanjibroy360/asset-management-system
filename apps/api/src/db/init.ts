@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 import { AssetModel } from "./models/asset.js";
 import { RuleModel } from "./models/rule.js";
+import { UserModel } from "./models/user.js";
 
 const assetValidator = {
   $jsonSchema: {
@@ -41,6 +42,18 @@ const assetValidator = {
       },
       status: { enum: ["OK", "WARNING", "CRITICAL"] },
       version: { bsonType: ["int", "long"], minimum: 1 },
+    },
+  },
+};
+
+const userValidator = {
+  $jsonSchema: {
+    bsonType: "object",
+    required: ["email", "passwordHash", "role"],
+    properties: {
+      email: { bsonType: "string", minLength: 3 },
+      passwordHash: { bsonType: "string", minLength: 1 },
+      role: { enum: ["VIEWER", "OPERATOR"] },
     },
   },
 };
@@ -125,6 +138,8 @@ async function ensureCollection(
 export async function initDatabase(): Promise<void> {
   await ensureCollection("assets", assetValidator);
   await ensureCollection("rules", ruleValidator);
+  await ensureCollection("users", userValidator);
   await AssetModel.createIndexes();
   await RuleModel.createIndexes();
+  await UserModel.createIndexes();
 }

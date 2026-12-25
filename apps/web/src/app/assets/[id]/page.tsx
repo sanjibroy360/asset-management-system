@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { ApiRequestError, fetchAsset, type Asset } from "../../../lib/api";
+import { requirePageSession } from "../../../lib/session";
 import { StatusBadge } from "../../status-badge";
 
 export const dynamic = "force-dynamic";
@@ -9,6 +10,7 @@ export default async function AssetDetailPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
+  await requirePageSession();
   const { id } = await params;
   let asset: Asset | null;
 

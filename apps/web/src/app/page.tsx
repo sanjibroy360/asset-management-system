@@ -1,4 +1,5 @@
 import { ApiRequestError, fetchAssetList, type Asset } from "../lib/api";
+import { requirePageSession } from "../lib/session";
 import { StatusBadge } from "./status-badge";
 
 export const dynamic = "force-dynamic";
@@ -30,6 +31,7 @@ export default async function HomePage({
 }: {
   searchParams: Promise<{ page?: string | string[] }>;
 }) {
+  await requirePageSession();
   const params = await searchParams;
   const page = parsePage(params.page);
 

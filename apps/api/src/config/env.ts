@@ -2,6 +2,10 @@ export type AppConfig = {
   mongoUri: string;
   port: number;
   recomputeBatchSize: number;
+  jwtSecret: string;
+  seedDemoUsers: boolean;
+  demoViewerPassword: string;
+  demoOperatorPassword: string;
 };
 
 function readPositiveInteger(value: string | undefined, fallback: number, name: string): number {
@@ -18,11 +22,30 @@ function readPositiveInteger(value: string | undefined, fallback: number, name: 
   return parsed;
 }
 
-export function loadEnv(env: NodeJS.ProcessEnv = process.env): AppConfig {
-  const mongoUri = env.MONGODB_URI;
+function readRequired(value: string | undefined, name: string): string {
+  if (!value) {
+    throw new Error(`${name} is required`);
+  }
 
-  if (!mongoUri) {
-    throw new Error("MONGODB_URI is required");
+  return value;
+}
+
+export function loadEnv(env: NodeJS.ProcessEnv = process.env): AppConfig {
+  const mongoUri = readRequired(env.MONGODB_URI, "MONGODB_URI");
+  const jwtSecret = readRequired(env.JWT_SECRET, "JWT_SECRET");
+
+  if (jwtSecret.length < 32) {
+    throw new Error("JWT_SECRET must be at least 32 characters");
+  }
+
+  const seedDemoUsers = env.SEED_DEMO_USERS === "true";
+  const demoViewerPassword = env.DEMO_VIEWER_PASSWORD ?? "";
+  const demoOperatorPassword = env.DEMO_OPERATOR_PASSWORD ?? "";
+
+  if (seedDemoUsers && (!demoViewerPassword || !demoOperatorPassword)) {
+    throw new Error(
+      "DEMO_VIEWER_PASSWORD and DEMO_OPERATOR_PASSWORD are required when SEED_DEMO_USERS=true",
+    );
   }
 
   return {
@@ -33,5 +56,9 @@ export function loadEnv(env: NodeJS.ProcessEnv = process.env): AppConfig {
       500,
       "RECOMPUTE_BATCH_SIZE",
     ),
+    jwtSecret,
+    seedDemoUsers,
+    demoViewerPassword,
+    demoOperatorPassword,
   };
 }

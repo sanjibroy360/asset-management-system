@@ -38,6 +38,12 @@ export class ApiRequestError extends Error {
   }
 }
 
+async function authHeaders(): Promise<HeadersInit> {
+  const { readAccessToken } = await import("./session");
+  const token = await readAccessToken();
+  return token ? { Authorization: `Bearer ${token}` } : {};
+}
+
 async function readJson(response: Response): Promise<unknown> {
   try {
     return await response.json();
@@ -74,7 +80,7 @@ export async function fetchAsset(id: string): Promise<Asset | null> {
   try {
     response = await fetch(
       `${getApiBaseUrl()}/api/v1/assets/${encodeURIComponent(id)}`,
-      { cache: "no-store" },
+      { cache: "no-store", headers: await authHeaders() },
     );
   } catch {
     throw new ApiRequestError(
@@ -111,7 +117,7 @@ export async function fetchAssetList(
   try {
     response = await fetch(
       `${getApiBaseUrl()}/api/v1/assets?page=${page}&pageSize=${pageSize}`,
-      { cache: "no-store" },
+      { cache: "no-store", headers: await authHeaders() },
     );
   } catch {
     throw new ApiRequestError(

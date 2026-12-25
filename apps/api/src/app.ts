@@ -1,7 +1,9 @@
 import express from "express";
 import type { AppConfig } from "./config/env.js";
 import { errorHandler, requestId } from "./http/errors.js";
+import { requireAuth } from "./http/require-auth.js";
 import { createAssetsRouter } from "./routes/assets.js";
+import { createAuthRouter } from "./routes/auth.js";
 import { messageRouter } from "./routes/message.js";
 import { createRulesRouter } from "./routes/rules.js";
 
@@ -16,6 +18,10 @@ const defaultDeps: AppDeps = {
     mongoUri: process.env.MONGODB_URI ?? "",
     port: 4000,
     recomputeBatchSize: Number(process.env.RECOMPUTE_BATCH_SIZE ?? "500"),
+    jwtSecret: process.env.JWT_SECRET ?? "local-demo-secret-change-me-please-32-chars",
+    seedDemoUsers: process.env.SEED_DEMO_USERS === "true",
+    demoViewerPassword: process.env.DEMO_VIEWER_PASSWORD ?? "",
+    demoOperatorPassword: process.env.DEMO_OPERATOR_PASSWORD ?? "",
   },
 };
 
@@ -25,6 +31,8 @@ export function createApp(deps: AppDeps = defaultDeps) {
   app.use(requestId);
   app.use(express.json({ limit: "32kb" }));
   app.use("/api/v1", messageRouter);
+  app.use("/api/v1", createAuthRouter(deps.config));
+  app.use("/api/v1", requireAuth(deps.config.jwtSecret));
   app.use("/api/v1", createAssetsRouter(deps));
   app.use("/api/v1", createRulesRouter(deps));
   app.use(errorHandler);

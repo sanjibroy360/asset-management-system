@@ -3,6 +3,9 @@ import type { Rule } from "@asset-status/shared";
 import { loadRules } from "../modules/rules/load-rules.js";
 import { AssetModel } from "./models/asset.js";
 import { RuleModel } from "./models/rule.js";
+import { UserModel } from "./models/user.js";
+import { hashPassword } from "../modules/auth/password.js";
+import { loadEnv } from "../config/env.js";
 
 const defaultRules = [
   {
@@ -117,5 +120,38 @@ export async function seedDatabase(now: Date = new Date()): Promise<void> {
       { $setOnInsert: asset },
       { upsert: true, runValidators: true },
     );
+  }
+
+  const config = loadEnv();
+
+  if (!config.seedDemoUsers) {
+    return;
+  }
+
+  const demoUsers = [
+    {
+      email: "viewer@example.com",
+      password: config.demoViewerPassword,
+      role: "VIEWER" as const,
+    },
+    {
+      email: "operator@example.com",
+      password: config.demoOperatorPassword,
+      role: "OPERATOR" as const,
+    },
+  ];
+
+  for (const demoUser of demoUsers) {
+    const existing = await UserModel.findOne({ email: demoUser.email }).lean();
+
+    if (existing) {
+      continue;
+    }
+
+    await UserModel.create({
+      email: demoUser.email,
+      passwordHash: await hashPassword(demoUser.password),
+      role: demoUser.role,
+    });
   }
 }

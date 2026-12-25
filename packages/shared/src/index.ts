@@ -1,3 +1,4 @@
+export { loginSchema, type LoginInput } from "./auth.js";
 export {
   evaluationAssetSchema,
   type EvaluationAsset,

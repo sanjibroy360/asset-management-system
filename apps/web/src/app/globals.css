@@ -17,10 +17,25 @@ a {
   color: #0b4f8a;
 }
 
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  width: min(1120px, calc(100% - 2rem));
+  margin: 0 auto;
+  padding: 0.75rem 0 0;
+}
+
 main {
   width: min(1120px, calc(100% - 2rem));
   margin: 0 auto;
   padding: 1.25rem 0 2.5rem;
+}
+
+input,
+button {
+  font: inherit;
 }
 
 h1,
