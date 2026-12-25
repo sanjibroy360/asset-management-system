@@ -12,7 +12,11 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         {user ? (
           <header className="topbar">
             <p>
-              Signed in as {user.email}
+              <a href="/">Assets</a>
+              {" · "}
+              <a href="/account">Account</a>
+              {" · "}
+              Signed in as {user.email} ({user.role === "OPERATOR" ? "Operator" : "Viewer"})
             </p>
             <form action={logoutAction}>
               <button type="submit">Sign out</button>
