@@ -1,6 +1,8 @@
 import { evaluate } from "../../domain/rules/evaluate.js";
 import { AssetModel } from "../../db/models/asset.js";
 import { withTransaction } from "../../db/transaction.js";
+import { writeAudit } from "../audit/write-audit.js";
+import { serializeAsset } from "../assets/serialize-asset.js";
 import { loadRules } from "../rules/load-rules.js";
 
 let refreshQueue: Promise<void> = Promise.resolve();
@@ -40,7 +42,7 @@ async function refreshBatch(assetIds: string[], now: Date): Promise<void> {
         continue;
       }
 
-      await AssetModel.updateOne(
+      const updated = await AssetModel.findOneAndUpdate(
         { _id: asset._id, version: asset.version, deletedAt: null },
         {
           $set: {
@@ -49,7 +51,24 @@ async function refreshBatch(assetIds: string[], now: Date): Promise<void> {
           },
           $inc: { version: 1 },
         },
-        { session, runValidators: true },
+        { session, runValidators: true, returnDocument: "after" },
+      ).lean();
+
+      if (!updated) {
+        continue;
+      }
+
+      await writeAudit(
+        {
+          actor: { id: null, email: "system" },
+          action: "asset.recomputed",
+          entityType: "asset",
+          entityId: asset._id,
+          before: serializeAsset(asset),
+          after: serializeAsset(updated),
+          requestId: null,
+        },
+        session,
       );
     }
   });

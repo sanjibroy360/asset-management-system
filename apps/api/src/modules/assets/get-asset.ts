@@ -1,6 +1,8 @@
 import { evaluate } from "../../domain/rules/evaluate.js";
 import { AssetModel } from "../../db/models/asset.js";
+import { withTransaction } from "../../db/transaction.js";
 import { AppError } from "../../http/errors.js";
+import { writeAudit } from "../audit/write-audit.js";
 import { loadRules } from "../rules/load-rules.js";
 import {
   DETAIL_READ_ATTEMPT_LIMIT,
@@ -47,17 +49,38 @@ export async function getAsset(assetId: string, now: Date) {
         return serializeAsset(asset);
       }
 
-      const updated = await AssetModel.findOneAndUpdate(
-        { _id: asset._id, version: asset.version, deletedAt: null },
-        {
-          $set: {
-            status: evaluation.status,
-            statusReasons: evaluation.reasons,
+      const updated = await withTransaction(async (session) => {
+        const saved = await AssetModel.findOneAndUpdate(
+          { _id: asset._id, version: asset.version, deletedAt: null },
+          {
+            $set: {
+              status: evaluation.status,
+              statusReasons: evaluation.reasons,
+            },
+            $inc: { version: 1 },
           },
-          $inc: { version: 1 },
-        },
-        { returnDocument: "after", runValidators: true },
-      ).lean();
+          { returnDocument: "after", runValidators: true, session },
+        ).lean();
+
+        if (!saved) {
+          return null;
+        }
+
+        await writeAudit(
+          {
+            actor: { id: null, email: "system" },
+            action: "asset.recomputed",
+            entityType: "asset",
+            entityId: asset._id,
+            before: serializeAsset(asset),
+            after: serializeAsset(saved),
+            requestId: null,
+          },
+          session,
+        );
+
+        return saved;
+      });
 
       if (updated) {
         return serializeAsset(updated);

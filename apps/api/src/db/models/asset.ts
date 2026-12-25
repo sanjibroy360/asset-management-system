@@ -37,7 +37,7 @@ const assetSchema = new Schema(
       enum: ["OK", "WARNING", "CRITICAL"],
     },
     statusReasons: { type: [statusReasonSchema], required: true },
-    observedAt: { type: Date, required: true },
+    observedAt: { type: Date, default: null },
     source: { type: String, required: true },
     version: { type: Number, required: true, min: 1 },
     deletedAt: { type: Date, default: null },
