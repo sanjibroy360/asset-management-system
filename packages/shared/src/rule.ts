@@ -45,6 +45,29 @@ export const ruleSchema = z.discriminatedUnion("field", [
 
 export const ruleCreateSchema = ruleSchema;
 
+export const rulePatchSchema = z
+  .strictObject({
+    version: z.number().int().min(1),
+    name: ruleNameSchema.optional(),
+    description: ruleDescriptionSchema.optional(),
+    field: z.enum(["fuelPct", "daysSinceService", "faultCodes"]).optional(),
+    operator: z.enum(["lt", "lte", "gt", "gte", "notEmpty"]).optional(),
+    value: z.number().optional(),
+    severity: ruleSeveritySchema.optional(),
+    enabled: z.boolean().optional(),
+  })
+  .refine(
+    (patch) =>
+      patch.name !== undefined ||
+      patch.description !== undefined ||
+      patch.field !== undefined ||
+      patch.operator !== undefined ||
+      patch.value !== undefined ||
+      patch.severity !== undefined ||
+      patch.enabled !== undefined,
+    "A rule update must change at least one field",
+  );
+
 export const rulesCollectionSchema = z
   .array(ruleSchema)
   .min(1, "A rules configuration must contain at least one rule")
@@ -67,3 +90,4 @@ export const rulesCollectionSchema = z
 
 export type Rule = z.infer<typeof ruleSchema>;
 export type RulesCollection = z.infer<typeof rulesCollectionSchema>;
+export type RulePatch = z.infer<typeof rulePatchSchema>;
