@@ -43,6 +43,8 @@ export const ruleSchema = z.discriminatedUnion("field", [
   faultCodesRuleSchema,
 ]);
 
+export const ruleCreateSchema = ruleSchema;
+
 export const rulesCollectionSchema = z
   .array(ruleSchema)
   .min(1, "A rules configuration must contain at least one rule")

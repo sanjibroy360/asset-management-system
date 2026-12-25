@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { createRule } from "../modules/rules/create-rule.js";
 import { getRule } from "../modules/rules/get-rule.js";
 import { listRules } from "../modules/rules/list-rules.js";
 
@@ -8,6 +9,11 @@ export function createRulesRouter() {
   router.get("/rules", async (_request, response) => {
     const result = await listRules();
     response.status(200).json(result);
+  });
+
+  router.post("/rules", async (request, response) => {
+    const rule = await createRule(request.body);
+    response.status(201).json(rule);
   });
 
   router.get("/rules/:id", async (request, response) => {
