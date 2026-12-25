@@ -74,6 +74,8 @@ export async function refreshAllAssets(
   now: Date,
   batchSize: number,
 ): Promise<void> {
+  // Always enqueue a new full refresh. An in-flight run may have loaded the
+  // previous rules, so a later caller must not only wait for that run.
   const run = refreshQueue.then(() => runFullRefresh(now, batchSize));
   refreshQueue = run.catch(() => undefined);
   await run;

@@ -26,7 +26,7 @@ export function createApp(deps: AppDeps = defaultDeps) {
   app.use(express.json({ limit: "32kb" }));
   app.use("/api/v1", messageRouter);
   app.use("/api/v1", createAssetsRouter(deps));
-  app.use("/api/v1", createRulesRouter());
+  app.use("/api/v1", createRulesRouter(deps));
   app.use(errorHandler);
 
   return app;
