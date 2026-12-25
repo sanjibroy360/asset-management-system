@@ -21,6 +21,7 @@ RUN npm ci --omit=dev --workspace=@asset-status/shared --workspace=@asset-status
   && npm cache clean --force
 COPY --from=build /app/packages/shared/dist packages/shared/dist
 COPY --from=build /app/apps/api/dist apps/api/dist
+COPY apps/api/start.sh apps/api/start.sh
 RUN chown -R node:node /app
 USER node
 EXPOSE 4000
