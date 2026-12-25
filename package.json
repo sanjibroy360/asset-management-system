@@ -16,7 +16,8 @@
     "test": "npm run build --workspace=@asset-status/shared && npm run test --workspaces --if-present",
     "typecheck": "npm run build --workspace=@asset-status/shared && npm run typecheck --workspaces --if-present",
     "lint": "eslint .",
-    "verify": "npm run lint && npm run typecheck && npm run test && npm run build"
+    "verify": "npm run lint && npm run typecheck && npm run test && npm run build",
+    "db:init": "npm run db:init --workspace=apps/api"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

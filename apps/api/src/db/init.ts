@@ -1,0 +1,130 @@
+import mongoose from "mongoose";
+import { AssetModel } from "./models/asset.js";
+import { RuleModel } from "./models/rule.js";
+
+const assetValidator = {
+  $jsonSchema: {
+    bsonType: "object",
+    required: [
+      "_id",
+      "type",
+      "location",
+      "fuelPct",
+      "lastServiceDate",
+      "faultCodes",
+      "status",
+      "statusReasons",
+      "observedAt",
+      "source",
+      "version",
+    ],
+    properties: {
+      _id: { bsonType: "string" },
+      type: { enum: ["vehicle", "generator", "radio"] },
+      location: {
+        bsonType: "object",
+        required: ["lat", "lng"],
+        properties: {
+          lat: { bsonType: ["double", "int", "long"], minimum: -90, maximum: 90 },
+          lng: {
+            bsonType: ["double", "int", "long"],
+            minimum: -180,
+            maximum: 180,
+          },
+        },
+      },
+      fuelPct: { bsonType: ["double", "int", "long"], minimum: 0, maximum: 100 },
+      lastServiceDate: { bsonType: "date" },
+      faultCodes: {
+        bsonType: "array",
+        items: { bsonType: "string", minLength: 1 },
+      },
+      status: { enum: ["OK", "WARNING", "CRITICAL"] },
+      version: { bsonType: ["int", "long"], minimum: 1 },
+    },
+  },
+};
+
+const ruleValidator = {
+  $jsonSchema: {
+    bsonType: "object",
+    required: ["_id", "name", "field", "operator", "severity", "enabled", "isDefault", "version"],
+    properties: {
+      _id: { bsonType: "string" },
+      name: { bsonType: "string", minLength: 1, maxLength: 80 },
+      description: { bsonType: "string", maxLength: 500 },
+      field: { enum: ["fuelPct", "daysSinceService", "faultCodes"] },
+      severity: { enum: ["WARNING", "CRITICAL"] },
+      enabled: { bsonType: "bool" },
+      isDefault: { bsonType: "bool" },
+      version: { bsonType: ["int", "long"], minimum: 1 },
+    },
+    oneOf: [
+      {
+        properties: {
+          field: { enum: ["fuelPct"] },
+          operator: { enum: ["lt", "lte", "gt", "gte"] },
+          value: { bsonType: ["double", "int", "long"], minimum: 0, maximum: 100 },
+        },
+        required: ["value"],
+      },
+      {
+        properties: {
+          field: { enum: ["daysSinceService"] },
+          operator: { enum: ["lt", "lte", "gt", "gte"] },
+          value: { bsonType: ["int", "long"], minimum: 0 },
+        },
+        required: ["value"],
+      },
+      {
+        properties: {
+          field: { enum: ["faultCodes"] },
+          operator: { enum: ["notEmpty"] },
+        },
+      },
+    ],
+  },
+};
+
+async function ensureCollection(
+  name: string,
+  validator: Record<string, unknown>,
+): Promise<void> {
+  const db = mongoose.connection.db;
+
+  if (!db) {
+    throw new Error("Database connection is not ready");
+  }
+
+  try {
+    await db.createCollection(name, {
+      validator,
+      validationLevel: "strict",
+      validationAction: "error",
+    });
+  } catch (error) {
+    const alreadyExists =
+      typeof error === "object" &&
+      error !== null &&
+      "codeName" in error &&
+      error.codeName === "NamespaceExists";
+
+    if (!alreadyExists) {
+      throw error;
+    }
+  }
+
+  await db.command({
+    collMod: name,
+    validator,
+    validationLevel: "strict",
+    validationAction: "error",
+  });
+}
+
+export async function initDatabase(): Promise<void> {
+  await ensureCollection("assets", assetValidator);
+  await ensureCollection("rules", ruleValidator);
+  await AssetModel.createIndexes();
+  await RuleModel.createIndexes();
+}
