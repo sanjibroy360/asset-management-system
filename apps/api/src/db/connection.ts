@@ -19,5 +19,9 @@ export async function disconnectDatabase(): Promise<void> {
 }
 
 export async function pingDatabase(): Promise<void> {
-  await mongoose.connection.db?.admin().ping();
+  if (mongoose.connection.readyState !== 1 || !mongoose.connection.db) {
+    throw new Error("Database is not connected");
+  }
+
+  await mongoose.connection.db.admin().ping();
 }
