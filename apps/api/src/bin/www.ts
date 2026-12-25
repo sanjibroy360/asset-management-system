@@ -17,7 +17,10 @@ try {
   console.error("Startup status refresh failed", error);
 }
 
-const app = createApp();
+const app = createApp({
+  clock: () => new Date(),
+  config,
+});
 
 const server = app.listen(config.port, () => {
   console.log(`API listening on http://localhost:${config.port}`);
