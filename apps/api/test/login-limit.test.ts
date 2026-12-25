@@ -1,3 +1,4 @@
+import type { Request } from "express";
 import { describe, expect, it } from "vitest";
 import {
   LOGIN_EMAIL_LIMIT,
@@ -5,6 +6,7 @@ import {
   LOGIN_WINDOW_MS,
   limitAttemptedEmail,
   loginEmailKey,
+  loginIpKey,
   loginRequestWasSuccessful,
   trustProxySetting,
 } from "../src/modules/auth/login-limit.js";
@@ -39,6 +41,25 @@ describe("login limit helpers", () => {
     expect(trustProxySetting(0)).toBe(false);
     expect(trustProxySetting(1)).toBe(1);
     expect(trustProxySetting(2)).toBe(2);
+  });
+
+  it("keys the IP limiter by the connection address and ignores forwarded headers", () => {
+    const request = {
+      ip: "10.0.0.8",
+      socket: { remoteAddress: "10.0.0.8" },
+      headers: {
+        "x-forwarded-for": "203.0.113.10, 198.51.100.20",
+        forwarded: "for=203.0.113.10",
+      },
+    } as unknown as Request;
+
+    expect(loginIpKey(request)).toBe("10.0.0.8");
+    expect(
+      loginIpKey({
+        socket: { remoteAddress: "10.0.0.9" },
+        headers: { "x-forwarded-for": "203.0.113.10" },
+      } as unknown as Request),
+    ).toBe("10.0.0.9");
   });
 
   it("length-limits attempted emails stored on failed login audits", () => {

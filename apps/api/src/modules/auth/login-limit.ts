@@ -23,6 +23,10 @@ export function trustProxySetting(hops: number): false | number {
   return hops > 0 ? hops : false;
 }
 
+export function loginIpKey(request: Request): string {
+  return request.ip ?? request.socket.remoteAddress ?? "";
+}
+
 export function limitAttemptedEmail(email: string): string {
   return email.slice(0, ATTEMPTED_EMAIL_MAX_LENGTH);
 }
@@ -64,6 +68,11 @@ export function createLoginLimiters() {
   const ipLimiter = rateLimit({
     ...sharedLimitOptions,
     limit: LOGIN_IP_LIMIT,
+    keyGenerator: (request) => loginIpKey(request),
+    // Hosts such as Render always send X-Forwarded-For. With TRUST_PROXY_HOPS=0
+    // Express leaves request.ip as the TCP peer, so the limiter must not treat
+    // that header as a misconfiguration or as the client identity.
+    validate: { xForwardedForHeader: false, keyGeneratorIpFallback: false },
   });
 
   return [emailLimiter, ipLimiter] as const;
