@@ -45,6 +45,10 @@ export const ruleSchema = z.discriminatedUnion("field", [
 
 export const ruleCreateSchema = ruleSchema;
 
+export const ruleDeleteSchema = z.strictObject({
+  version: z.number().int().min(1),
+});
+
 export const rulePatchSchema = z
   .strictObject({
     version: z.number().int().min(1),
@@ -91,3 +95,4 @@ export const rulesCollectionSchema = z
 export type Rule = z.infer<typeof ruleSchema>;
 export type RulesCollection = z.infer<typeof rulesCollectionSchema>;
 export type RulePatch = z.infer<typeof rulePatchSchema>;
+export type RuleDelete = z.infer<typeof ruleDeleteSchema>;

@@ -4,10 +4,12 @@ export {
 } from "./asset.js";
 export {
   ruleCreateSchema,
+  ruleDeleteSchema,
   rulePatchSchema,
   ruleSchema,
   rulesCollectionSchema,
   type Rule,
+  type RuleDelete,
   type RulePatch,
   type RulesCollection,
 } from "./rule.js";
