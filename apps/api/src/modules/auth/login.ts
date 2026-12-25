@@ -4,11 +4,15 @@ import { AppError } from "../../http/errors.js";
 import { verifyPassword } from "./password.js";
 import { signAccessToken } from "./token.js";
 
-const invalidLogin = new AppError(
-  401,
-  "UNAUTHORIZED",
-  "Invalid email or password",
-);
+export class LoginFailed extends AppError {
+  constructor(
+    readonly attemptedEmail: string,
+    readonly actorId: string | null,
+    readonly actorEmail: string | null,
+  ) {
+    super(401, "UNAUTHORIZED", "Invalid email or password");
+  }
+}
 
 export async function login(input: unknown, secret: string) {
   const credentials = loginSchema.parse(input);
@@ -17,22 +21,23 @@ export async function login(input: unknown, secret: string) {
     .lean();
 
   if (!user?.passwordHash) {
-    throw invalidLogin;
+    throw new LoginFailed(credentials.email, null, null);
   }
 
+  const actorId = String(user._id);
   const matches = await verifyPassword(credentials.password, user.passwordHash);
 
   if (!matches) {
-    throw invalidLogin;
+    throw new LoginFailed(credentials.email, actorId, user.email);
   }
 
   if (user.role !== "VIEWER" && user.role !== "OPERATOR") {
-    throw invalidLogin;
+    throw new LoginFailed(credentials.email, actorId, user.email);
   }
 
   const token = signAccessToken(
     {
-      sub: String(user._id),
+      sub: actorId,
       email: user.email,
       role: user.role,
     },
@@ -42,7 +47,7 @@ export async function login(input: unknown, secret: string) {
   return {
     token,
     user: {
-      id: String(user._id),
+      id: actorId,
       email: user.email,
       role: user.role,
     },

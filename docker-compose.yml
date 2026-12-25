@@ -47,6 +47,7 @@ services:
       PORT: "4000"
       JWT_SECRET: ${JWT_SECRET}
       RECOMPUTE_BATCH_SIZE: "500"
+      TRUST_PROXY_HOPS: ${TRUST_PROXY_HOPS:-0}
     ports:
       - "4000:4000"
     healthcheck:

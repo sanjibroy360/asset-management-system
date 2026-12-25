@@ -36,6 +36,12 @@ export async function loginAction(formData: FormData): Promise<void> {
     redirect("/login?error=Could%20not%20reach%20the%20API.");
   }
 
+  if (response.status === 429) {
+    redirect(
+      "/login?error=Too%20many%20login%20attempts.%20Try%20again%20later.",
+    );
+  }
+
   if (!response.ok) {
     redirect("/login?error=Invalid%20email%20or%20password.");
   }

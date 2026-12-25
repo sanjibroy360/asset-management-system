@@ -22,6 +22,7 @@ export type AuditWrite = {
   entityId: string | null;
   before: unknown;
   after: unknown;
+  attemptedEmail?: string | null;
   requestId: string | null;
 };
 
@@ -55,7 +56,7 @@ export async function writeAudit(
     at: entry.at ?? new Date(),
     actorId: entry.actor.id,
     actorEmail: entry.actor.email,
-    attemptedEmail: null,
+    attemptedEmail: entry.attemptedEmail ?? null,
     action: entry.action,
     entityType: entry.entityType,
     entityId: entry.entityId,

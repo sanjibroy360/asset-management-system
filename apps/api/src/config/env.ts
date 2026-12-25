@@ -6,6 +6,7 @@ export type AppConfig = {
   seedDemoUsers: boolean;
   demoViewerPassword: string;
   demoOperatorPassword: string;
+  trustProxyHops: number;
 };
 
 function readPositiveInteger(value: string | undefined, fallback: number, name: string): number {
@@ -17,6 +18,24 @@ function readPositiveInteger(value: string | undefined, fallback: number, name: 
 
   if (!Number.isInteger(parsed) || parsed <= 0) {
     throw new Error(`${name} must be a positive integer`);
+  }
+
+  return parsed;
+}
+
+function readNonNegativeInteger(
+  value: string | undefined,
+  fallback: number,
+  name: string,
+): number {
+  if (value === undefined || value === "") {
+    return fallback;
+  }
+
+  const parsed = Number(value);
+
+  if (!Number.isInteger(parsed) || parsed < 0) {
+    throw new Error(`${name} must be a non-negative integer`);
   }
 
   return parsed;
@@ -60,5 +79,10 @@ export function loadEnv(env: NodeJS.ProcessEnv = process.env): AppConfig {
     seedDemoUsers,
     demoViewerPassword,
     demoOperatorPassword,
+    trustProxyHops: readNonNegativeInteger(
+      env.TRUST_PROXY_HOPS,
+      0,
+      "TRUST_PROXY_HOPS",
+    ),
   };
 }
