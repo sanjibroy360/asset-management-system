@@ -11,7 +11,8 @@
     "start": "node dist/bin/www.js",
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.test.json --noEmit",
-    "db:init": "tsx --env-file-if-exists=../../.env src/db/run-init.ts"
+    "db:init": "tsx --env-file-if-exists=../../.env src/db/run-init.ts",
+    "db:seed": "tsx --env-file-if-exists=../../.env src/db/run-seed.ts"
   },
   "dependencies": {
     "@asset-status/shared": "*",
