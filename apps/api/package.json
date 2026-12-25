@@ -6,7 +6,7 @@
     "node": "26.15.1"
   },
   "scripts": {
-    "dev": "tsx watch src/bin/www.ts",
+    "dev": "tsx watch --env-file-if-exists=../../.env src/bin/www.ts",
     "build": "tsc -p tsconfig.json",
     "start": "node dist/bin/www.js",
     "test": "vitest run",
